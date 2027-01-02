@@ -59,7 +59,6 @@ final readonly class JwtClientAssertionGenerator
 
         // Build and sign the JWT
         $jws = $jwsBuilder
-            ->create()
             ->withPayload(Json::encode($payload))
             ->addSignature($jwk, $header)
             ->build();

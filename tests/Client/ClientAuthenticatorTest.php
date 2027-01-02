@@ -186,7 +186,7 @@ class ClientAuthenticatorTest extends TestCase
             'jwks_uri' => 'https://example.com/jwks',
         ]);
 
-        $jwk = JWKFactory::createRSAKey(2048, ['alg' => 'RS256', 'use' => 'sig']);
+        $jwk = (new JWKFactory())->rsa(2048, ['alg' => 'RS256', 'use' => 'sig']);
 
         $clientMetadata = new ClientMetadata(
             clientId: self::CLIENT_ID,
@@ -582,7 +582,7 @@ class ClientAuthenticatorTest extends TestCase
             'jwks_uri' => 'https://example.com/jwks',
         ]);
 
-        $jwk = JWKFactory::createRSAKey(2048, ['alg' => 'RS256', 'use' => 'sig']);
+        $jwk = (new JWKFactory())->rsa(2048, ['alg' => 'RS256', 'use' => 'sig']);
 
         $clientMetadata = new ClientMetadata(
             clientId: self::CLIENT_ID,

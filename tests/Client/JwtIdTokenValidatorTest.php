@@ -11,6 +11,11 @@ use DigitalCz\OpenIDConnect\Config\IssuerMetadata;
 use DigitalCz\OpenIDConnect\Discovery\JwksLoader;
 use DigitalCz\OpenIDConnect\Exception\InvalidTokenException;
 use DigitalCz\OpenIDConnect\TestCase;
+use DigitalCz\OpenIDConnect\Util\Base64Url;
+use DigitalCz\OpenIDConnect\Util\Json;
+use Jose\Component\Core\JWK;
+use Jose\Component\KeyManagement\JWKFactory;
+use Jose\Component\Signature\Algorithm\Ed25519;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -441,6 +446,40 @@ class JwtIdTokenValidatorTest extends TestCase
         $validator->validate(new IdToken($jwt));
     }
 
+    #[DataProvider('ed25519AlgorithmProvider')]
+    public function testAcceptsTokenSignedWithEd25519Key(string $algorithm): void
+    {
+        $key = (new JWKFactory())->okp('Ed25519');
+        $validator = $this->createEd25519Validator($algorithm, $key);
+
+        $this->expectNotToPerformAssertions();
+
+        $validator->validate(new IdToken($this->createEd25519Jwt($algorithm, $key)));
+    }
+
+    #[DataProvider('ed25519AlgorithmProvider')]
+    public function testRejectsTokenSignedWithForeignEd25519Key(string $algorithm): void
+    {
+        $jwkFactory = new JWKFactory();
+        $validator = $this->createEd25519Validator($algorithm, $jwkFactory->okp('Ed25519'));
+
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('Unable to load and verify the token.');
+
+        $validator->validate(new IdToken($this->createEd25519Jwt($algorithm, $jwkFactory->okp('Ed25519'))));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function ed25519AlgorithmProvider(): array
+    {
+        return [
+            'fully-specified (RFC 9864)' => ['Ed25519'],
+            'deprecated polymorphic name' => ['EdDSA'],
+        ];
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -452,6 +491,39 @@ class JwtIdTokenValidatorTest extends TestCase
         $this->clock = $this->createMock(ClockInterface::class);
 
         $this->setupDefaultMocks();
+    }
+
+    private function createEd25519Validator(string $algorithm, JWK $key): JwtIdTokenValidator
+    {
+        $config = $this->createMock(Config::class);
+        $config->method('issuerMetadata')->willReturn(new IssuerMetadata([
+            'issuer' => 'https://auth.example.com',
+            'jwks_uri' => 'https://auth.example.com/.well-known/jwks.json',
+            'id_token_signing_alg_values_supported' => [$algorithm],
+        ]));
+        $config->method('clientMetadata')->willReturn($this->clientMetadata);
+
+        $this->jwksLoader->method('load')->willReturn(['keys' => [$key->toPublic()->all()]]);
+
+        return new JwtIdTokenValidator($config, $this->jwksLoader);
+    }
+
+    /**
+     * Signs the input directly: web-token 5 refuses to issue tokens with the "EdDSA" name, but still verifies them.
+     */
+    private function createEd25519Jwt(string $algorithm, JWK $key): string
+    {
+        $input = Base64Url::encode(Json::encode(['alg' => $algorithm, 'typ' => 'JWT']))
+            . '.'
+            . Base64Url::encode(Json::encode([
+                'iss' => 'https://auth.example.com',
+                'sub' => 'user123',
+                'aud' => 'test-client-id',
+                'exp' => time() + 3600,
+                'iat' => time(),
+            ]));
+
+        return $input . '.' . Base64Url::encode((new Ed25519())->sign($key, $input));
     }
 
     private function setupDefaultMocks(): void

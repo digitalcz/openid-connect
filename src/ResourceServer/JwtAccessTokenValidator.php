@@ -141,9 +141,8 @@ final class JwtAccessTokenValidator implements AccessTokenValidator
         $jwks = $this->jwksLoader->load($jwksUri);
         $jwkSet = JWKSet::createFromKeyData($jwks);
         $jwsLoader = $this->createJwsLoader();
-        $signature = null;
 
-        return $jwsLoader->loadAndVerifyWithKeySet((string) $token, $jwkSet, $signature);
+        return $jwsLoader->loadAndVerify((string) $token, $jwkSet)->getJws();
     }
 
     /**

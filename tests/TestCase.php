@@ -134,7 +134,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function signingKey(): JWK
     {
-        return $this->signingKey ??= JWKFactory::createRSAKey(
+        return $this->signingKey ??= (new JWKFactory())->rsa(
             2048,
             ['alg' => 'RS256', 'use' => 'sig', 'kid' => 'test-key-id'],
         );
@@ -189,7 +189,6 @@ abstract class TestCase extends BaseTestCase
         $algorithmManager = (new AlgorithmManagerFactory(SignatureAlgorithmsFactory::create()))->create(['RS256']);
 
         $jws = (new JWSBuilder($algorithmManager))
-            ->create()
             ->withPayload(Json::encode($payload))
             ->addSignature($this->signingKey(), $header)
             ->build();
@@ -202,7 +201,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function symmetricKey(): JWK
     {
-        return $this->symmetricKey ??= JWKFactory::createFromSecret(
+        return $this->symmetricKey ??= (new JWKFactory())->fromSecret(
             'this-is-a-shared-secret-used-only-in-tests-32b',
             ['alg' => 'HS256', 'use' => 'sig', 'kid' => 'hs-key-id'],
         );
@@ -244,7 +243,6 @@ abstract class TestCase extends BaseTestCase
         $algorithmManager = (new AlgorithmManagerFactory(SignatureAlgorithmsFactory::create()))->create(['HS256']);
 
         $jws = (new JWSBuilder($algorithmManager))
-            ->create()
             ->withPayload(Json::encode($payload))
             ->addSignature($this->symmetricKey(), ['typ' => 'JWT', 'alg' => 'HS256', 'kid' => 'hs-key-id'])
             ->build();

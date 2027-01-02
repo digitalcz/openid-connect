@@ -71,7 +71,7 @@ final readonly class ClientAuthenticator
 
         $generator = new JwtClientAssertionGenerator($this->clientMetadata->clock());
         $algorithm = $this->clientMetadata->tokenEndpointAuthSigningAlg() ?? 'HS256';
-        $jwk = JWKFactory::createFromSecret($this->clientMetadata->clientSecret());
+        $jwk = (new JWKFactory())->fromSecret($this->clientMetadata->clientSecret());
 
         $clientAssertion = $generator->generateJwt(
             $this->clientMetadata->clientId(),
@@ -103,7 +103,7 @@ final readonly class ClientAuthenticator
         if ($this->clientMetadata->privateKeyJwk() !== null) {
             $jwk = $this->clientMetadata->privateKeyJwk();
         } elseif ($this->clientMetadata->privateKey() !== null) {
-            $jwk = JWKFactory::createFromKey($this->clientMetadata->privateKey());
+            $jwk = (new JWKFactory())->fromKey($this->clientMetadata->privateKey());
         } else {
             throw new InvalidArgumentException('Private key or JWK is required for private_key_jwt authentication');
         }

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace DigitalCz\OpenIDConnect\Util;
 
 use DigitalCz\OpenIDConnect\TestCase;
+use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\KeyManagement\JWKFactory;
+use Jose\Component\Signature\Algorithm\Ed25519;
+use Jose\Component\Signature\JWSVerifier;
+use Jose\Component\Signature\Serializer\CompactSerializer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -20,7 +24,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
 
     public function testGenerateWithSecret(): void
     {
-        $jwk = JWKFactory::createFromSecret(self::CLIENT_SECRET);
+        $jwk = (new JWKFactory())->fromSecret(self::CLIENT_SECRET);
         $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'HS256', 300);
 
         $this->assertIsString($jwt);
@@ -54,7 +58,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
     public function testGenerateWithPrivateKey(): void
     {
         $privateKey = $this->generateRsaPrivateKey();
-        $jwk = JWKFactory::createFromKey($privateKey);
+        $jwk = (new JWKFactory())->fromKey($privateKey);
 
         $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'RS256', 300);
 
@@ -81,7 +85,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
     public function testGenerateWithJwk(): void
     {
         $privateKey = $this->generateRsaPrivateKey();
-        $jwk = JWKFactory::createFromKey($privateKey);
+        $jwk = (new JWKFactory())->fromKey($privateKey);
 
         $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'RS256', 300);
 
@@ -93,6 +97,22 @@ class JwtClientAssertionGeneratorTest extends TestCase
         $this->assertArrayHasKey('payload', $parsed);
     }
 
+    public function testEd25519AssertionIsVerifiableOnlyWithMatchingPublicKey(): void
+    {
+        $jwkFactory = new JWKFactory();
+        $jwk = $jwkFactory->okp('Ed25519');
+
+        $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'Ed25519', 300);
+
+        $this->assertSame('Ed25519', JWT::parse($jwt)['header']['alg']);
+
+        $jws = (new CompactSerializer())->unserialize($jwt);
+        $verifier = new JWSVerifier(new AlgorithmManager([new Ed25519()]));
+
+        $this->assertTrue($verifier->verifyWithKey($jws, $jwk->toPublic(), 0));
+        $this->assertFalse($verifier->verifyWithKey($jws, $jwkFactory->okp('Ed25519')->toPublic(), 0));
+    }
+
     /**
      * @param array<string, mixed> $params
      */
@@ -100,11 +120,11 @@ class JwtClientAssertionGeneratorTest extends TestCase
     public function testDifferentAlgorithms(string $algorithm, string $keyType): void
     {
         if ($keyType === 'secret') {
-            $jwk = JWKFactory::createFromSecret(self::CLIENT_SECRET);
+            $jwk = (new JWKFactory())->fromSecret(self::CLIENT_SECRET);
             $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, $algorithm, 300);
         } else {
             $privateKey = $this->generateRsaPrivateKey();
-            $jwk = JWKFactory::createFromKey($privateKey);
+            $jwk = (new JWKFactory())->fromKey($privateKey);
             $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, $algorithm, 300);
         }
 
@@ -132,7 +152,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
     public function testCustomExpirationTime(): void
     {
         $expirationSeconds = 600; // 10 minutes
-        $jwk = JWKFactory::createFromSecret(self::CLIENT_SECRET);
+        $jwk = (new JWKFactory())->fromSecret(self::CLIENT_SECRET);
 
         $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'HS256', $expirationSeconds);
 
@@ -146,7 +166,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
 
     public function testUniqueJti(): void
     {
-        $jwk = JWKFactory::createFromSecret(self::CLIENT_SECRET);
+        $jwk = (new JWKFactory())->fromSecret(self::CLIENT_SECRET);
         $jwt1 = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'HS256', 300);
 
         $jwt2 = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'HS256', 300);
@@ -160,7 +180,7 @@ class JwtClientAssertionGeneratorTest extends TestCase
     public function testJwkWithKeyId(): void
     {
         $privateKey = $this->generateRsaPrivateKey();
-        $jwk = JWKFactory::createFromKey($privateKey, null, ['kid' => 'test-key-id']);
+        $jwk = (new JWKFactory())->fromKey($privateKey, null, ['kid' => 'test-key-id']);
 
         $jwt = $this->generator->generateJwt(self::CLIENT_ID, self::AUDIENCE, $jwk, 'RS256', 300);
 

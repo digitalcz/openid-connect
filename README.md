@@ -98,6 +98,10 @@ The `OidcFactory::create()` method accepts the following configuration options:
 - `private_key_jwt` - Use JWT signed with private key
 - `none` - No client authentication (public clients)
 
+To sign `private_key_jwt` assertions with an Ed25519 key, set `tokenEndpointAuthSigningAlg` to `'Ed25519'`. The older
+name `'EdDSA'` works for signing only with `web-token/jwt-library` 4; version 5 refuses it. If a `privateKeyJwk` carries
+an `alg`, it must match the configured algorithm.
+
 ### Authorization Code flow
 
 #### Step 1 - Redirect the user to authorization endpoint
