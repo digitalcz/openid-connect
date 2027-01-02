@@ -89,6 +89,7 @@ The `OidcFactory::create()` method accepts the following configuration options:
 | `accessTokenType`             | `string\|null`                  | -        | `null`                           | Expected JWT access-token `typ` header (RFC 9068, e.g. `'at+jwt'`); `null` disables the check              |
 | `backchannelLogoutUri`        | `string\|null`                  | -        | `null`                           | RP endpoint the OP POSTs logout tokens to (informational; exposed via `clientMetadata()`)                  |
 | `backchannelLogoutSessionRequired` | `bool`                     | -        | `false`                          | Require the `sid` claim in logout tokens (rejected without it when `true`)                                 |
+| `resourceServerAudience`      | `string\|array\|false\|null`   | -        | `false`                          | Accepted audience(s) for resource-server JWT access tokens; `false` uses `clientId`, `null` disables the check |
 
 #### Authentication Methods
 
