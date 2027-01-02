@@ -19,10 +19,12 @@ This is a modern PHP 8.4+ OpenID Connect (OIDC) implementation built on Symfony 
 The library uses a **Factory → Facade → Specialized Services** pattern:
 
 1. **OidcFactory** - Central factory that creates configured OIDC clients
-2. **Oidc** - Main facade providing access to three core flows:
+2. **Oidc** - Main facade providing access to the core flows:
    - `authorizationCode()` - Authorization Code flow for web apps
    - `clientCredentials()` - Client Credentials flow for server-to-server
+   - `deviceAuthorization()` - Device Authorization flow (RFC 8628)
    - `resourceServer()` - Token validation for resource servers
+   - `backChannelLogout()` - Back-Channel Logout token handling
 
 ### Key Components
 

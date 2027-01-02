@@ -30,10 +30,12 @@ The library uses a **Factory → Facade → Specialized Services** pattern:
    - Supports both discovery (from issuer URL) and manual configuration
    - Returns an `Oidc` facade instance
 
-2. **Oidc** - Main facade providing access to three core flows:
+2. **Oidc** - Main facade providing access to the core flows:
    - `authorizationCode()` - Authorization Code flow for web apps
    - `clientCredentials()` - Client Credentials flow for server-to-server
+   - `deviceAuthorization()` - Device Authorization flow (RFC 8628)
    - `resourceServer()` - Token validation for resource servers
+   - `backChannelLogout()` - Back-Channel Logout token handling
 
 ### Key Architectural Components
 
@@ -66,7 +68,7 @@ The library uses a **Factory → Facade → Specialized Services** pattern:
 - **HMAC-based cache keys** - `CachingAccessTokenValidator` uses HMAC with configurable secrets to prevent timing attacks
 - **JWT validation** - Full signature and claims validation using web-token/jwt-library
 - **PKCE support** - Built-in Proof Key for Code Exchange implementation
-- **Configurable authentication methods** - Support for client_secret_basic, client_secret_post, and none
+- **Configurable authentication methods** - Support for client_secret_basic, client_secret_post, client_secret_jwt, private_key_jwt, and none
 
 ### Testing Architecture
 - `TestCase` base class provides JWT testing utilities
