@@ -86,8 +86,7 @@ final class JwtLogoutTokenValidator implements LogoutTokenValidator
         $jwks = $this->jwksLoader->load($jwksUri);
         $jwkSet = JWKSet::createFromKeyData($jwks);
         $jwsLoader = $this->createJwsLoader();
-        $signature = null;
-        $jwsLoader->loadAndVerifyWithKeySet((string)$token, $jwkSet, $signature);
+        $jwsLoader->loadAndVerify((string)$token, $jwkSet);
     }
 
     /**

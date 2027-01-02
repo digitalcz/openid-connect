@@ -6,6 +6,7 @@ namespace DigitalCz\OpenIDConnect\Util;
 
 use Generator;
 use Jose\Component\Core\Algorithm;
+use Jose\Component\Signature\Algorithm\Ed25519;
 use Jose\Component\Signature\Algorithm\EdDSA;
 use Jose\Component\Signature\Algorithm\ES256;
 use Jose\Component\Signature\Algorithm\ES384;
@@ -45,6 +46,7 @@ final class SignatureAlgorithmsFactory
         ES256::class,
         ES384::class,
         ES512::class,
+        Ed25519::class,
         EdDSA::class,
         PS256::class,
         PS384::class,

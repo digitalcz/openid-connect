@@ -17,6 +17,7 @@ class SignatureAlgorithmsFactoryTest extends TestCase
         $this->assertContains('RS256', $names);
         $this->assertContains('ES256', $names);
         $this->assertContains('EdDSA', $names);
+        $this->assertContains('Ed25519', $names);
         $this->assertContains('HS256', $names); // still available for client_secret_jwt signing
     }
 
@@ -28,6 +29,7 @@ class SignatureAlgorithmsFactoryTest extends TestCase
         $this->assertContains('PS256', $names);
         $this->assertContains('ES256', $names);
         $this->assertContains('EdDSA', $names);
+        $this->assertContains('Ed25519', $names);
 
         $this->assertNotContains('HS256', $names);
         $this->assertNotContains('HS384', $names);
